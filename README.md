@@ -1,58 +1,203 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Clinic Appointments
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A web-based appointment booking system for a small clinic, built with Laravel and MySQL. Clients book online without an account, and clinic staff manage doctors and appointments from a protected admin area. Confirmation emails go out through Gmail, and bookings appear in the clinic's Google Calendar.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Clients (no login)**
+- Pick a date, then see each doctor's status: Available, Fully booked, or Not working that day
+- Choose from open time slots, shown in 12-hour format
+- Enter client and patient information, then receive a confirmation page with a reference code (e.g. `CLN-AB12CD`)
+- Cancel an appointment through a private link on the confirmation page or in the email
+- Double-booking protection: if a slot was just taken, the client sees a friendly message
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Staff (admin login)**
+- Manage doctors: weekly working hours (with lunch break), appointment length, and whether they are accepting bookings
+- Manage appointments: filter by date, status, or search by name, email, or reference code
+- Edit contact details, mark appointments as completed, cancel, or delete
+- See the Gmail and Calendar status of every appointment, with a **Resend notifications** button
+- A **Google & Email** page to connect Google Calendar and send a test email
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Notifications**
+- Confirmation and cancellation emails sent from the clinic Gmail
+- Google Calendar event created on booking and removed on cancellation
+- A failed email or Calendar call never cancels a booking; it is logged and can be resent
 
-## Learning Laravel
+> Appointments cannot be edited or rescheduled once submitted. To change the date or time, cancel and book a new one.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Tech stack
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- PHP 8.2 or newer
+- Laravel
+- MySQL (via XAMPP)
+- Google Calendar API (OAuth 2.0) and Gmail SMTP
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Getting started
 
-## Agentic Development
+These steps are for Windows with XAMPP. You need XAMPP, [Composer](https://getcomposer.org), and [Git](https://git-scm.com).
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 1. Clone the project and create your own branch
 
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+cd C:\Projects
+git clone https://github.com/YOUR-USERNAME/clinic-appointments.git
+cd clinic-appointments
+git switch -c your-name
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Enable the zip extension (first time only)
 
-## Contributing
+In the XAMPP Control Panel, click **Config** next to Apache, then **PHP (php.ini)**. Find `;extension=zip` and remove the `;`. Save the file.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### 3. Create the database
 
-## Code of Conduct
+Start **MySQL** in XAMPP, open <http://localhost/phpmyadmin>, go to the **SQL** tab, and run:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```sql
+CREATE DATABASE clinic_appointments CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+```
 
-## Security Vulnerabilities
+### 4. Install and configure
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Run these in the XAMPP Shell, inside the project folder:
 
-## License
+```
+composer install
+copy .env.example .env
+php artisan key:generate
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Open `.env` and make sure these lines are set:
+
+```
+APP_NAME="Clinic Appointments"
+APP_TIMEZONE=Asia/Manila
+APP_URL=http://127.0.0.1:8000
+
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=clinic_appointments
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+### 5. Build the tables and sample data
+
+```
+php artisan migrate --seed
+```
+
+This creates all tables, three sample doctors, and the admin account.
+
+### 6. Run the app
+
+```
+php artisan serve
+```
+
+- Booking page: <http://127.0.0.1:8000>
+- Admin login: <http://127.0.0.1:8000/admin/login>
+
+Use `127.0.0.1` everywhere, not `localhost`. The Google redirect address must match it exactly.
+
+**Default admin account** (change the password before any real use):
+
+| Email | Password |
+|---|---|
+| `admin@clinic.test` | `ChangeMe123!` |
+
+## Email and Google Calendar setup (optional)
+
+The system works without this. Booking, cancelling, and the admin pages all run normally. Emails and Calendar events simply show as Failed or Not sent.
+
+Everyone who wants these features must set up their **own** credentials. Never share them in the group chat and never commit them.
+
+### Gmail (sending emails)
+
+1. Turn on 2-Step Verification for your Gmail account at <https://myaccount.google.com/security>.
+2. Create an App Password at <https://myaccount.google.com/apppasswords>.
+3. Add these to your `.env`:
+
+   ```
+   MAIL_MAILER=smtp
+   MAIL_SCHEME=smtp
+   MAIL_HOST=smtp.gmail.com
+   MAIL_PORT=587
+   MAIL_USERNAME=your-gmail@gmail.com
+   MAIL_PASSWORD="your 16 letter app password"
+   MAIL_FROM_ADDRESS=your-gmail@gmail.com
+   MAIL_FROM_NAME="Clinic Appointments"
+   ```
+
+4. Run `php artisan config:clear`, log in to admin, open **Google & Email**, and click **Send test**.
+
+### Google Calendar
+
+1. In [Google Cloud Console](https://console.cloud.google.com), create a project and enable the **Google Calendar API**.
+2. Set up the consent screen (External), add your Gmail as a **test user**, and add the scope `.../auth/calendar.events`.
+3. Create an **OAuth client** of type *Web application* with this redirect URI, exactly:
+
+   ```
+   http://127.0.0.1:8000/admin/google/callback
+   ```
+
+4. Add the client details to your `.env`:
+
+   ```
+   GOOGLE_CLIENT_ID=your-client-id
+   GOOGLE_CLIENT_SECRET=your-client-secret
+   GOOGLE_REDIRECT_URI=http://127.0.0.1:8000/admin/google/callback
+   GOOGLE_CALENDAR_ID=primary
+   CLINIC_ADDRESS="Your clinic address"
+   ```
+
+5. Run `php artisan config:clear`, open **Admin > Google & Email**, and click **Connect Google Calendar**.
+
+Notes:
+- While the Google project is in Testing mode, the connection expires after 7 days. Click **Reconnect** on the Google & Email page.
+- The Google connection is stored encrypted in each person's local database, so every computer needs its own connection.
+- Links in emails use `APP_URL`, so they only work on the computer running the system.
+
+## Working with branches
+
+`main` is the working version. Everyone does their work on their own branch:
+
+```
+git switch -c your-name
+git add .
+git commit -m "Describe what you changed"
+git push -u origin your-name
+```
+
+When your work is ready, open a Pull Request on GitHub to merge it into `main`.
+
+## Security
+
+- `.env` is listed in `.gitignore` and must never be committed.
+- All `/admin` pages require a logged-in staff account.
+- Confirmation and cancellation pages use long random tokens, so bookings cannot be browsed.
+- Login and booking forms are rate limited.
+
+## Project structure
+
+| Path | What it holds |
+|---|---|
+| `app/Models` | Doctor, Appointment, GoogleConnection and other models, including slot availability logic |
+| `app/Http/Controllers` | Public booking controller |
+| `app/Http/Controllers/Admin` | Login, doctors, appointments, Google & Email |
+| `app/Services` | `AppointmentNotifier` (email and Calendar sending) and `GoogleCalendar` (Google API calls) |
+| `app/Mail` | Email class for confirmation and cancellation notices |
+| `config/clinic.php` | Clinic name, address, and Google settings |
+| `resources/views` | Blade pages for booking, admin, and emails |
+| `routes/web.php` | All public and admin routes |
+| `database/migrations` | Table definitions |
+| `database/seeders` | Sample doctors and the admin account |
+
+## Troubleshooting
+
+- **"Could not open input file: artisan"**: you are in the wrong folder. Run `cd C:\Projects\clinic-appointments` first.
+- **Page looks outdated**: run `php artisan view:clear`, `route:clear`, and `config:clear`, then press Ctrl+F5.
+- **"Username and Password not accepted"**: the App Password was copied wrongly, or it belongs to a different account than `MAIL_USERNAME`.
+- **"certificate verify failed"**: in `php.ini`, set `openssl.cafile` and `curl.cainfo` to `C:\xampp\apache\bin\curl-ca-bundle.crt`, then open a new XAMPP Shell.
+- **Never run `migrate:fresh` on data you want to keep.** It erases every table. Use `php artisan migrate` instead.
