@@ -23,7 +23,7 @@
     .appt-who { flex: 1; min-width: 0; }
     .appt-who .v { font-size: 1.1rem; }
     .appt-top .badge { font-size: .95rem; padding: 5px 16px; }
-    .appt-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .appt-info { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
     .lbl { color: var(--muted); font-size: .85rem; font-weight: 600; margin-bottom: 2px; }
     .v { font-weight: 700; word-break: break-word; }
     .v { color: var(--accent-dark); }
@@ -125,6 +125,11 @@
                     <div class="lbl">Notifications</div>
                     <span class="ns">Gmail: <span class="badge {{ $nclass($gmail) }}">{{ $ntext($gmail) }}</span></span>
                     <span class="ns">Calendar: <span class="badge {{ $nclass($cal) }}">{{ $ntext($cal) }}</span></span>
+                </div>
+                <div>
+                    <div class="lbl">Date booked</div>
+                    <div class="v">{{ $a->created_at->format('M j, Y') }}</div>
+                    <div class="muted">{{ $a->created_at->format('g:i A') }}</div>
                 </div>
             </div>
         </div>

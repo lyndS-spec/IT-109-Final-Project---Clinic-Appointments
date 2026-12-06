@@ -39,6 +39,7 @@ class AppointmentNotice extends Mailable
                     'Doctor' => $a->doctor->name.' - '.$a->doctor->specialization,
                     'Date' => $a->appointment_date->format('l, F j, Y'),
                     'Time' => DoctorController::fmt($a->appointment_time),
+                    'Date booked' => $a->created_at->format('F j, Y').' at '.$a->created_at->format('g:i A'),
                 ],
                 'viewUrl' => route('booking.show', $a->cancel_token),
                 'cancelUrl' => route('booking.cancel.form', $a->cancel_token),

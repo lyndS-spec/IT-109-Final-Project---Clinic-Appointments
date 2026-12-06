@@ -11,6 +11,9 @@
     .badge-booked { background: var(--accent-soft); color: var(--accent-dark); }
     .badge-completed { background: var(--ok-soft); color: var(--ok); }
     .badge-cancelled { background: var(--danger-soft); color: var(--danger); }
+    .st-sent { color: var(--ok); font-weight: 600; }
+    .st-failed { color: var(--danger); font-weight: 600; }
+    .st-pending { color: var(--muted); font-weight: 600; }
 </style>
 @endpush
 
@@ -31,6 +34,7 @@
             <div><span>Date</span>{{ $appointment->appointment_date->format('l, F j, Y') }}</div>
             <div><span>Time</span>{{ $time }}</div>
             <div><span>Status</span><span class="badge badge-{{ $appointment->status }}">{{ ucfirst($appointment->status) }}</span></div>
+            <div><span>Date booked</span>{{ $appointment->created_at->format('M j, Y') }} at {{ $appointment->created_at->format('g:i A') }}</div>
         </div>
     </div>
 
@@ -78,17 +82,29 @@
         @if ($appointment->notificationLogs->isEmpty())
             <p class="muted" style="margin:8px 0 0">No notifications recorded yet.</p>
         @else
+            @php
+                // The newest log of each channel tells us whether that channel is currently failing.
+                $latest = $appointment->notificationLogs->sortByDesc('id')->unique('channel')->keyBy('channel');
+            @endphp
             <div class="table-wrap">
                 <table>
-                    <thead><tr><th>Channel</th><th>Type</th><th>Status</th><th>When</th><th>Error</th></tr></thead>
+                    <thead><tr><th>Channel</th><th>Type</th><th>Status</th><th>When</th><th>Error</th><th></th></tr></thead>
                     <tbody>
                     @foreach ($appointment->notificationLogs->sortByDesc('id') as $log)
                         <tr>
                             <td>{{ ucfirst($log->channel) }}</td>
                             <td>{{ ucfirst($log->type) }}</td>
-                            <td>{{ ucfirst($log->status) }}</td>
+                            <td class="st-{{ $log->status }}">{{ ucfirst($log->status) }}</td>
                             <td class="nw">{{ ($log->sent_at ?? $log->created_at)->format('M j, Y g:i A') }}</td>
                             <td class="muted">{{ $log->error_message ?? '-' }}</td>
+                            <td class="nw">
+                                @if ($log->status === 'failed' && $appointment->status !== 'completed' && optional($latest->get($log->channel))->id === $log->id)
+                                    <form method="POST" action="{{ route('admin.appointments.resend.channel', [$appointment, $log->channel]) }}">
+                                        @csrf
+                                        <button class="btn btn-small" type="submit">Resend {{ $log->channel === 'gmail' ? 'email' : 'Calendar' }}</button>
+                                    </form>
+                                @endif
+                            </td>
                         </tr>
                     @endforeach
                     </tbody>
