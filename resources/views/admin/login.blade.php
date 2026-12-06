@@ -2,10 +2,17 @@
 @section('title', 'Staff login')
 
 @section('bare')
-<div class="center">
+<header class="top">
+    <div class="bar">
+        <a class="brand" href="{{ url('/') }}">{{ config('app.name') }}</a>
+        <a class="btn btn-small" href="{{ url('/') }}">&larr; Back to booking page</a>
+    </div>
+</header>
+
+<div class="center" style="min-height: calc(100vh - 70px)">
     <div class="login">
-        <h1>{{ config('app.name') }}</h1>
-        <p class="sub">Staff login</p>
+        <h1>Staff login</h1>
+        <p class="sub">Sign in to manage doctors and appointments.</p>
 
         <form method="POST" action="{{ route('admin.login.store') }}" class="card">
             @csrf
@@ -29,6 +36,10 @@
             </label>
             <button class="btn btn-primary" type="submit" style="width:100%">Log in</button>
         </form>
+
+        <p class="muted" style="text-align:center;margin-top:16px">
+            <a href="{{ url('/') }}">Return to the booking page</a>
+        </p>
     </div>
 </div>
 
