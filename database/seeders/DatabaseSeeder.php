@@ -6,18 +6,30 @@ use App\Models\Doctor;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Admin account. CHANGE THIS PASSWORD before showing the system to anyone.
-        $admin = User::firstOrNew(['email' => 'admin@clinic.test']);
-        $admin->forceFill([
-            'name' => 'Clinic Admin',
-            'password' => Hash::make('ChangeMe123!'),
-            'is_admin' => true,
-        ])->save();
+        // Staff account. The password is NOT stored in this file.
+        // Set it yourself with:  php artisan admin:credentials
+        // (or put ADMIN_PASSWORD=... in your local .env before seeding a fresh database).
+        $email = env('ADMIN_EMAIL', 'ashvillhealthclinic@gmail.com');
+
+        if (! User::where('email', $email)->exists()) {
+            $password = env('ADMIN_PASSWORD') ?: Str::random(32);
+
+            User::create([
+                'name' => 'Clinic Admin',
+                'email' => $email,
+                'password' => Hash::make($password),
+            ])->forceFill(['is_admin' => true])->save();
+
+            if (! env('ADMIN_PASSWORD')) {
+                $this->command?->warn('Staff account created with a random password. Run: php artisan admin:credentials');
+            }
+        }
 
         if (Doctor::count() > 0) {
             return;
