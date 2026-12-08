@@ -120,6 +120,33 @@ class AppointmentController extends Controller
         return back()->with('status', "Notifications for {$appointment->reference_code} were sent.");
     }
 
+    // Retry ONE failed channel (gmail or calendar) without touching the other
+    public function resendChannel(Appointment $appointment, string $channel, AppointmentNotifier $notifier)
+    {
+        if (! in_array($channel, ['gmail', 'calendar'], true)) {
+            abort(404);
+        }
+
+        if ($appointment->status === Appointment::STATUS_COMPLETED) {
+            return back()->withErrors(['action' => 'Completed appointments do not send notifications.']);
+        }
+
+        $label = $channel === 'gmail' ? 'Email' : 'Calendar';
+
+        try {
+            $ok = $notifier->retryChannel($appointment, $channel);
+        } catch (\Throwable $e) {
+            Log::error("Retry {$channel} failed for ".$appointment->reference_code.': '.$e->getMessage());
+            $ok = false;
+        }
+
+        if (! $ok) {
+            return back()->withErrors(['action' => "{$label} notification for {$appointment->reference_code} still failed. See the Error column for the reason."]);
+        }
+
+        return back()->with('status', "{$label} notification for {$appointment->reference_code} was sent.");
+    }
+
     // DELETE (admin only). Notification logs are removed by the foreign key cascade.
     public function destroy(Appointment $appointment, AppointmentNotifier $notifier)
     {

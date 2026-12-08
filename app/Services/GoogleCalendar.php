@@ -112,13 +112,20 @@ class GoogleCalendar
             'Address: '.$a->address,
         ]);
 
-        $res = $this->api()->post(sprintf(self::EVENTS_URL, rawurlencode(config('clinic.google.calendar_id'))), [
+        // sendUpdates=all makes Google email the invitation to the patient.
+        $url = sprintf(self::EVENTS_URL, rawurlencode(config('clinic.google.calendar_id'))).'?sendUpdates=all';
+
+        $res = $this->api()->post($url, [
             'id' => $id, // our own id: retrying never creates a duplicate event
             'summary' => 'Appointment: '.$a->patient_name.' with '.$a->doctor->name,
             'description' => $description,
             'location' => config('clinic.address') ?: null,
             'start' => ['dateTime' => $start->format('Y-m-d\TH:i:s'), 'timeZone' => $tz],
             'end' => ['dateTime' => $end->format('Y-m-d\TH:i:s'), 'timeZone' => $tz],
+            // The patient is added as a guest so the event shows in their calendar too.
+            'attendees' => array_values(array_filter([
+                filled($a->email) ? ['email' => $a->email, 'displayName' => $a->patient_name] : null,
+            ])),
             'reminders' => ['useDefault' => false, 'overrides' => [['method' => 'popup', 'minutes' => 60]]],
         ]);
 
@@ -136,8 +143,9 @@ class GoogleCalendar
 
     public function deleteEvent(string $eventId): void
     {
+        // sendUpdates=all removes the event from the patient's calendar as well.
         $res = $this->api()->delete(
-            sprintf(self::EVENTS_URL, rawurlencode(config('clinic.google.calendar_id'))).'/'.rawurlencode($eventId)
+            sprintf(self::EVENTS_URL, rawurlencode(config('clinic.google.calendar_id'))).'/'.rawurlencode($eventId).'?sendUpdates=all'
         );
 
         // 404/410 = already gone, which is what we wanted.

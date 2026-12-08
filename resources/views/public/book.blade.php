@@ -9,16 +9,16 @@
     .slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; margin-top: 10px; }
     .slot input { position: absolute; opacity: 0; pointer-events: none; }
     .slot span { display: block; text-align: center; padding: 9px 6px; border: 1px solid var(--line);
-                 border-radius: 6px; background: #fff; font-weight: 600; cursor: pointer; }
+                 border-radius: 6px; background: var(--field); font-weight: 600; cursor: pointer; }
     .slot input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
     .slot input:focus-visible + span { outline: 3px solid #86c9c4; outline-offset: 1px; }
-    .slot.taken span { background: #eceeee; color: #8a9896; text-decoration: line-through; cursor: not-allowed; }
+    .slot.taken span { background: #d3dfdb; color: #6f817d; text-decoration: line-through; cursor: not-allowed; }
     .badge-full { background: var(--danger-soft); color: var(--danger); }
     .badge-warn { background: #fff4d6; color: #8a5a00; }
     .hint { margin-top: 8px; }
-    textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; resize: vertical; }
+    textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: var(--field); resize: vertical; }
     textarea:focus { outline: 3px solid #86c9c4; outline-offset: 1px; }
-    input[type=date], input[type=tel] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff; }
+    input[type=date], input[type=tel] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: var(--field); }
     input[type=date]:focus, input[type=tel]:focus { outline: 3px solid #86c9c4; outline-offset: 1px; }
     .same { margin-top: 8px; font-weight: 400; }
     .same input { width: 16px; height: 16px; }

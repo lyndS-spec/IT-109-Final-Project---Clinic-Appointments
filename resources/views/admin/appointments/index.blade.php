@@ -5,7 +5,7 @@
 <style>
     .filters { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 18px; }
     .filters .field { margin: 0; min-width: 170px; }
-    .filters input[type=date], .filters input[type=search] { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff; }
+    .filters input[type=date], .filters input[type=search] { width: 100%; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: var(--field); }
     .badge-booked { background: var(--accent-soft); color: var(--accent-dark); }
     .badge-completed { background: var(--ok-soft); color: var(--ok); }
     .badge-cancelled { background: var(--danger-soft); color: var(--danger); }
@@ -13,24 +13,28 @@
     .ns { display: block; margin-bottom: 3px; white-space: nowrap; }
     main, .bar { max-width: 1240px; }
     .appt-list { display: grid; gap: 14px; }
-    .appt { display: grid; grid-template-columns: minmax(0, 1fr) 200px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-    .appt-main { padding: 14px 18px; }
-    .appt-top { display: flex; align-items: center; gap: 22px; padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
-    .appt-top .sep { width: 1px; align-self: stretch; background: var(--line); }
-    .appt-ref { min-width: 120px; }
-    .appt-ref .v { font-size: 1.05rem; }
+    .appt { display: grid; grid-template-columns: minmax(0, 1fr) 200px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; box-shadow: 0 2px 3px rgba(23,48,46,.07); }
+    .appt-main { padding: 12px 20px; }
+    .appt-top { display: flex; align-items: center; gap: 25px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+    .appt-top .sep { width: 1.15px; align-self: stretch; background: var(--line); }
+    .appt-ref { min-width: 150px; }
     .appt-when { min-width: 120px; }
     .appt-who { flex: 1; min-width: 0; }
-    .appt-who .v { font-size: 1.1rem; }
     .appt-top .badge { font-size: .95rem; padding: 5px 16px; }
-    .appt-info { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-    .lbl { color: var(--muted); font-size: .85rem; font-weight: 600; margin-bottom: 2px; }
-    .v { font-weight: 700; word-break: break-word; }
-    .v { color: var(--accent-dark); }
-    .appt-ref .v { color: var(--accent); font-size: 1.1rem; letter-spacing: .4px; }
-    .appt-who .v { color: var(--ink); }
-    .appt-info .muted, .appt-top .muted { margin-top: 2px; word-break: break-word; }
-    .appt-side { background: #f6f9f8; border-left: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
+    .appt-info { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 24px; }
+
+    /* Small details: light, regular weight */
+    .lbl { color: var(--muted); font-size: .82rem; font-weight: 400; margin-bottom: 2px; }
+    .v { font-weight: 600; color: var(--accent); word-break: break-word; }
+    .appt-info .muted, .appt-top .muted { font-weight: 400; word-break: break-word; }
+
+    /* The three things staff look for: reference number, patient, doctor */
+    .v.key { font-weight: 800; }
+    .appt-ref .v.key { color: var(--accent); font-size: 1.2rem; letter-spacing: .5px; line-height: 1.1; }
+    .appt-who .v.key { color: var(--accent); font-size: 1.2rem; line-height: 1.25; text-transform: uppercase; }
+    .appt-info .v.key { color: var(--accent); font-size: 1.15rem; line-height: 1.3; }
+
+    .appt-side { background: var(--side); border-left: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
     .appt-side form { margin: 0; }
     .appt-side .btn { width: 100%; text-align: center; white-space: nowrap; padding: 6px 8px; }
     .appt-side .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -93,7 +97,7 @@
             <div class="appt-top">
                 <div class="appt-ref">
                     <div class="lbl">Reference</div>
-                    <div class="v">{{ $a->reference_code }}</div>
+                    <div class="v key">{{ $a->reference_code }}</div>
                 </div>
                 <div class="sep"></div>
                 <div class="appt-when">
@@ -104,7 +108,7 @@
                 <div class="sep"></div>
                 <div class="appt-who">
                     <div class="lbl">Patient</div>
-                    <div class="v">{{ $a->patient_name }}</div>
+                    <div class="v key">{{ $a->patient_name }}</div>
                     <div class="muted">Booked by {{ $a->client_name }}</div>
                 </div>
                 <span class="badge badge-{{ $a->status }}">{{ ucfirst($a->status) }}</span>
@@ -113,7 +117,7 @@
             <div class="appt-info">
                 <div>
                     <div class="lbl">Doctor</div>
-                    <div class="v">{{ $a->doctor->name }}</div>
+                    <div class="v key">{{ $a->doctor->name }}</div>
                     <div class="muted">{{ $a->doctor->specialization }}</div>
                 </div>
                 <div>
@@ -125,6 +129,11 @@
                     <div class="lbl">Notifications</div>
                     <span class="ns">Gmail: <span class="badge {{ $nclass($gmail) }}">{{ $ntext($gmail) }}</span></span>
                     <span class="ns">Calendar: <span class="badge {{ $nclass($cal) }}">{{ $ntext($cal) }}</span></span>
+                </div>
+                <div>
+                    <div class="lbl">Date booked</div>
+                    <div class="v">{{ $a->created_at->format('M j, Y') }}</div>
+                    <div class="muted">{{ $a->created_at->format('g:i A') }}</div>
                 </div>
             </div>
         </div>
