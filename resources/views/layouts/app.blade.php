@@ -6,25 +6,31 @@
     <title>@yield('title', 'Clinic Appointments') · {{ config('app.name') }}</title>
     <style>
         :root {
-            --bg: #f2f6f5; --surface: #ffffff; --ink: #17302e; --muted: #5b6e6b;
-            --line: #d8e2e0; --accent: #0b6e6a; --accent-dark: #084f4c; --accent-soft: #e0f0ee;
+            --bg: #dfe9e5; --surface: #f5f9f7; --field: #f9fbfa; --side: #e9f1ee; --ink: #17302e; --muted: #4a5d5a;
+            --line: #bccfca; --accent: #0b6e6a; --accent-dark: #084f4c; --accent-soft: #e0f0ee;
             --danger: #b42318; --danger-soft: #fdecea; --ok-soft: #e4f4e8; --ok: #1d6b34;
         }
         * { box-sizing: border-box; }
         body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
-               font: 15px/1.6 "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+               font: 15px/1.6 "Bahnschrift", "Trebuchet MS", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
         a { color: var(--accent); }
-        header.top { background: var(--surface); border-bottom: 1px solid var(--line); }
+        header.top { background: var(--accent); border-bottom: 1px solid var(--accent-dark); }
         .bar { max-width: 1240px; margin: 0 auto; padding: 14px 20px; display: flex;
                align-items: center; gap: 20px; flex-wrap: wrap; }
-        .brand { font-weight: 700; font-size: 1.1rem; color: var(--ink); text-decoration: none; margin-right: auto; }
-        .nav a { margin-right: 16px; text-decoration: none; color: var(--muted); font-weight: 600; }
-        .nav a.on { color: var(--accent); }
+        .brand { font-weight: 700; font-size: 1.1rem; color: #fff; text-decoration: none; margin-right: auto; }
+        .nav a { margin-right: 16px; padding: 4px 0; text-decoration: none; color: #cfe6e3; font-weight: 600; border-bottom: 2px solid transparent; }
+        .nav a:hover { color: #fff; }
+        .nav a.on { color: #fff; border-bottom-color: #fff; }
+        header.top a.muted { color: #e0f0ee; font-weight: 600; text-decoration: none; }
+        header.top a.muted:hover { color: #fff; text-decoration: underline; }
+        header.top .btn { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.55); }
+        header.top .btn:hover { background: rgba(255,255,255,.24); border-color: #fff; }
+        header.top a:focus-visible, header.top .btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
         main { max-width: 1240px; margin: 0 auto; padding: 28px 20px 60px; }
         h1 { font-size: 1.6rem; margin: 0 0 4px; }
         .sub { color: var(--muted); margin: 0 0 24px; }
         .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
-        .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+        .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 20px; box-shadow: 0 1px 2px rgba(23,48,46,.06); }
         .btn { display: inline-block; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
                padding: 8px 14px; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
         .btn:hover { border-color: var(--accent); }
@@ -53,9 +59,9 @@
                      border-radius: 4px; padding: 0 6px; margin: 0 4px 4px 0; font-size: .85rem; font-weight: 600; }
         .muted { color: var(--muted); font-size: .92rem; }
         .actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        label.f { display: block; font-weight: 600; margin-bottom: 4px; }
+        label.f { display: block; font-weight: 400; margin-bottom: 4px; }
         input[type=text], input[type=email], input[type=password], input[type=time], select {
-            width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff; }
+            width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: var(--field); }
         input:focus, select:focus, .btn:focus-visible { outline: 3px solid #86c9c4; outline-offset: 1px; }
         .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         .field { margin-bottom: 16px; }
