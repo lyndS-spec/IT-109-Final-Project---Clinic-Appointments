@@ -50,6 +50,8 @@
             <dd>{{ $appointment->contact_number }}</dd>
             <dt>Address</dt>
             <dd>{{ $appointment->address }}</dd>
+            <dt>Date booked</dt>
+            <dd>{{ $appointment->created_at->format('F j, Y') }} at {{ $appointment->created_at->format('g:i A') }}</dd>
         </dl>
     </div>
 

@@ -74,6 +74,35 @@ class AppointmentNotifier
         return $failed;
     }
 
+    /**
+     * Admin "Retry" on one failed row: repeat ONLY that channel ('gmail' or 'calendar').
+     * Returns true when the channel is now fine (sent, or nothing left to do).
+     */
+    public function retryChannel(Appointment $a, string $channel): bool
+    {
+        $cancelled = $a->status === Appointment::STATUS_CANCELLED;
+
+        if ($channel === NotificationLog::CHANNEL_GMAIL) {
+            return $this->email(
+                $a,
+                $cancelled ? NotificationLog::TYPE_CANCELLATION : NotificationLog::TYPE_CONFIRMATION,
+                $cancelled
+            );
+        }
+
+        if ($channel === NotificationLog::CHANNEL_CALENDAR) {
+            if ($cancelled) {
+                // Cancelled: the event must be removed. No event id means it is already gone.
+                return $a->calendar_event_id ? $this->deleteEvent($a) : true;
+            }
+
+            // Booked: the event must exist. An event id means it already does.
+            return $a->calendar_event_id ? true : $this->createEvent($a);
+        }
+
+        return false;
+    }
+
     /** Remove the Calendar event when an admin deletes a booking. Never throws. */
     public function forgetEvent(Appointment $a): void
     {

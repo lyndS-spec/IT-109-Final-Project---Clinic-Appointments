@@ -34,6 +34,7 @@ Route::prefix('admin')
         Route::post('appointments/{appointment}/cancel', [AppointmentController::class, 'cancel'])->name('appointments.cancel');
         Route::post('appointments/{appointment}/complete', [AppointmentController::class, 'complete'])->name('appointments.complete');
         Route::post('appointments/{appointment}/resend', [AppointmentController::class, 'resend'])->middleware('throttle:10,1')->name('appointments.resend');
+        Route::post('appointments/{appointment}/resend/{channel}', [AppointmentController::class, 'resendChannel'])->whereIn('channel', ['gmail', 'calendar'])->middleware('throttle:10,1')->name('appointments.resend.channel');
 
         // Google Calendar connection + email test
         Route::get('google', [GoogleController::class, 'index'])->name('google.index');
